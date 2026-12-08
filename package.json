@@ -1,6 +1,6 @@
 {
   "name": "@miorin/dsh-hide-signed-in-card",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "license": "MIT",
   "description": "Hides the sidebar account card after sign-in and restores it when signed out.",
   "type": "module",
@@ -33,7 +33,7 @@
     "README.zh.md"
   ],
   "engines": {
-    "dsh": ">=0.2.3-alpha.4"
+    "dsh": ">=0.2.3-alpha.4 <0.2.4-0"
   },
   "dsh": {
     "bundle": {
