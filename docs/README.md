@@ -1,13 +1,34 @@
 # 项目文档
 
-- [产品设计](../DESIGN.md)：问题定位、目标体验、边界与成功标准。
-- [使用说明](../README.zh.md)
-- 插件在 `shell.overlay` 挂载无布局占位的样式，不替换账号组件，也不读取凭据。
-- 已登录时，插件在 `plugins.bundle.config` 注册组件级样式的账号操作卡，
-  复用 `@deepseek-ai/dsh-client-ui-primitives` 的 `Button`、`Modal`、`StateDot` 与图标，
-  并内联官方 `LogoutIcon`（见 [LICENSE.deepseek-harness](../LICENSE.deepseek-harness)），提供意见反馈和退出登录。
-  反馈链接指向 DSH 默认问卷并移除预填参数，不附带账号或设备资料。
-  退出登录调用 DSH 账号接口，确认前查询任务影响，失败后可重试。
-- DSH 升级后，重跑 `npm test` 和 `npm run check`，并在实际界面验证已登录隐藏、
-  未登录保留、停用恢复，以及设置快捷键和底部其他状态提示仍可使用。
-  检查插件独立详情及外观 Atlas 的设置区是否显示两项操作。
+[产品设计与验收标准](../DESIGN.md) · [使用说明](../README.zh.md)
+
+## 实现边界
+
+DSH 0.3.0-rc.3 的设置外壳将侧栏按钮分为两个来源，
+见 `@deepseek-ai/dsh-client-ui-settings-general/src/client/SettingsRoot.tsx`。
+插件按来源复用入口，不搬动宿主管理的 DOM 节点。
+
+- **账号菜单**：`src/client/launcher.tsx` 只在原生 `settings.launcher` 的注册和账号数据源可识别时，
+  以插槽优先级接入同一个 `AccountMenu`。
+  详情页通过 React Portal 接收按钮。关闭详情时隐藏入口，保留宿主的账号刷新、过期通知和登录对话框。
+  反馈回调使用去除预填参数的 HTTPS 问卷地址。
+- **桌面更新**：更新按钮没有独立插槽。
+  `src/client/desktop-update.tsx` 订阅 `sidebar.settings` 提供的更新状态，使用宿主翻译并调用 `openDesktopUpdate`。
+  仅在该接口可用时隐藏原位更新按钮，不覆盖连接提示。
+- **账号与余额**：`src/client/settings.tsx` 用 `plugins.bundle.config` 提供开关，
+  通过 `configForms` 保存 `showInAccount`。
+  账号页没有尾部插槽，因此仅在开关开启且设置对话框存在时，
+  从 `settings.action` 跟踪对话框内的原生账号 `settings.section` 条目，用 Portal 在余额后挂载额外操作。
+  切换页面或关闭设置时撤下。`src/client/account-actions.tsx` 复用反馈链接，在退出前检查权限和任务影响。
+
+上游代码及资源归属见 [DSH 许可](../LICENSE.deepseek-harness) 和 [Host 依赖声明](../THIRD_PARTY_NOTICES)。
+
+## 验证
+
+升级 DSH 后，运行 `npm test`、`npm run check` 和 `npm pack --dry-run --json`。
+在独立详情和外观 Atlas 成员设置中按[验收标准](../DESIGN.md#成功标准)核对菜单、开关及停用恢复。
+特别检查窄屏、账号页切换、连接异常和桌面更新窗口。
+
+2026-12-16 在 DSH 0.3.0-rc.3 的一次性 Web 环境中验证了未登录菜单、模拟账号退出、
+开关持久化、余额下方操作、停用恢复及明暗主题。
+桌面更新通过模拟接口验证按钮、进度和操作转发，未执行真实更新或使用真实账号。

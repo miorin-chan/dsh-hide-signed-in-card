@@ -1,25 +1,28 @@
-# Hide signed-in card
+# Hide sidebar account card
 
 [简体中文](README.zh.md)
 
-Hides the entire account card at the bottom of the sidebar when signed in.
-The native launcher stays visible when signed out.
+Moves the sidebar’s **More** or account menu and desktop update button to this plugin’s settings,
+whether you’re signed in or not.
 
 Build the source with `pnpm install`, then choose this directory under **Plugins** → **Add plugin**.
-The bundle requires DeepSeek Harness 0.2.2-rc.5 or later with the native account launcher.
+This bundle targets the native Settings interface in DeepSeek Harness 0.3.0.
 
+Open **Plugins** → **Hide sidebar account card**.
+Select **More** or your account to open Settings, send feedback, sign in or sign out.
+Desktop updates appear beside the menu when available.
 The Settings shortcut still works.
-While signed in, open this plugin's settings in **Plugins** for **Feedback** and **Sign out**.
-Sign-out asks for confirmation and warns about running account tasks.
-Disabling the plugin restores the native account card.
+
+Enable **Also show actions in Settings → Account** to show feedback, sign-out
+and available updates below your balance when signed in, without repeating your account details.
+The option is off by default. Disabling the plugin restores the native sidebar controls.
 
 [Project documentation](docs/README.md)
 
 ## Screenshots
 
-The Chinese-language plugin settings show sign-out and feedback controls.
-The signed-in state was simulated without a real account.
+The Chinese interface below uses a local test account in DSH Web.
 
-![Sign-out and feedback controls in the plugin settings](docs/assets/screenshots/main-light.png)
+![Account menu button and Account page toggle in the plugin settings](docs/assets/screenshots/main-light.png)
 
 [Dark theme](docs/assets/screenshots/main-dark.png)
