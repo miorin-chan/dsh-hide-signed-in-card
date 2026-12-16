@@ -4,23 +4,19 @@ import type {} from '@deepseek-ai/dsh-api-remotes/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import {
   Button,
-  IconPaperPlaneOutlineMedium,
   IconRightUpOutlineRegular,
-  IconUserOutlineMedium,
   Modal,
   StateDot,
 } from '@deepseek-ai/dsh-client-ui-primitives'
-import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings-account/client'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type {} from '@deepseek-ai/dsh-deepseek-account/remote'
-import { KNOBS_DANGER_CLASS, KNOBS_LINK_BUTTON_CLASS, KnobRow, KnobsPanel } from '@miorin/dsh-plugin-knobs-ui'
-import { useState } from 'react'
+import { KNOBS_DANGER_CLASS, KNOBS_LINK_BUTTON_CLASS, KnobsPanel } from '@miorin/dsh-plugin-knobs-ui'
+import { useState, type ComponentType } from 'react'
 import { styles } from './account-action-styles'
-import { LABELS, NS } from './labels'
+import { NS } from './labels'
 
-const slot = 'plugins.bundle.config'
-const key = '@miorin/dsh-hide-signed-in-card'
+const slot = 'settings.action'
 const locale = 'settings.account'
 const prefix = 'dsh-hsic'
 // Default official questionnaire in DSH 0.2.2-rc.5, @deepseek-ai/dsh-client-ui-settings-account/src/contact-config.ts.
@@ -28,7 +24,10 @@ const prefix = 'dsh-hsic'
 const DEFAULT_FEEDBACK_URL = 'https://trtgsjkv6r.feishu.cn/share/base/form/shrcnlCoGElW7MQznGy9r3YYXcg?hide_uid=1&hide_device_info=1&hide_harness_version=1'
 
 type Impact = 'signOutDescription' | 'signOutRunningDescription' | 'signOutUnknownDescription'
-type Props = PropsRuntime<typeof slot> & PropsLocale<typeof locale>
+type Props = Pick<PropsRuntime<typeof slot>, 'useRemoteAccess'> & PropsLocale<typeof locale> & {
+  ctx: Context
+  UpdateButton: ComponentType
+}
 
 /**
  * Resolve the feedback questionnaire URL without any prefilled profile or device metadata.
@@ -62,148 +61,102 @@ function LogoutIcon() {
   )
 }
 
-export function registerAccountActions(ctx: Context): () => void {
-  const disposeLocale = ctx.locale.register(NS, LABELS)
-  const tPlugin = ctx.locale.bind(NS)
+export function AccountActions({ ctx, t, useRemoteAccess, UpdateButton }: Props) {
+  const signedIn = () => ctx.accountUi.getSnapshot().view?.status === 'credential-stored'
+  const canSignOut = useRemoteAccess('account/signOut')
+  const canCheck = useRemoteAccess('account/hasRunningAccountTasks')
+  const [checking, setChecking] = useState(false)
+  const [impact, setImpact] = useState<Impact>()
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
 
-  function AccountActions(props: Props) {
-    return props.view === 'page' ? <AccountActionRow {...props} /> : null
+  const requestSignOut = async () => {
+    if (!canSignOut || checking || !signedIn()) return
+    setChecking(true)
+    let next: Impact = 'signOutUnknownDescription'
+    try {
+      if (canCheck) {
+        const result = await ctx.remote.account.hasRunningAccountTasks()
+        if (result.ok) next = result.value ? 'signOutRunningDescription' : 'signOutDescription'
+      }
+    } catch { /* Unavailable impact is shown explicitly in the confirmation. */ }
+    finally { setChecking(false) }
+    setFailed(false)
+    setImpact(next)
   }
 
-  function AccountActionRow({ t, useRemoteAccess }: Props) {
-    const canSignOut = useRemoteAccess('account/signOut')
-    const canCheck = useRemoteAccess('account/hasRunningAccountTasks')
-    const [checking, setChecking] = useState(false)
-    const [impact, setImpact] = useState<Impact>()
-    const [busy, setBusy] = useState(false)
-    const [failed, setFailed] = useState(false)
+  const dismiss = () => {
+    if (!busy) setImpact(undefined)
+  }
 
-    const requestSignOut = async () => {
-      if (!canSignOut || checking) return
-      setChecking(true)
-      let next: Impact = 'signOutUnknownDescription'
-      try {
-        if (canCheck) {
-          const result = await ctx.remote.account.hasRunningAccountTasks()
-          if (result.ok) next = result.value ? 'signOutRunningDescription' : 'signOutDescription'
-        }
-      } catch { /* Unavailable impact is shown explicitly in the confirmation. */ }
-      finally { setChecking(false) }
-      setFailed(false)
-      setImpact(next)
-    }
+  const signOut = async () => {
+    if (!canSignOut || busy || impact === undefined || !signedIn()) return
+    setBusy(true)
+    setFailed(false)
+    try {
+      const result = await ctx.remote.account.signOut(ctx.accountUi.clientMetadata(ctx.locale.getLocale().active))
+      if (result.ok) setImpact(undefined)
+      else setFailed(true)
+    } catch { setFailed(true) }
+    finally { setBusy(false) }
+  }
 
-    const dismiss = () => {
-      if (!busy) setImpact(undefined)
-    }
+  const feedbackUrl = resolveFeedbackUrl()
+  const isWarning = impact !== undefined && impact !== 'signOutDescription'
 
-    const signOut = async () => {
-      if (!canSignOut || busy || impact === undefined || !signedIn()) return
-      setBusy(true)
-      setFailed(false)
-      try {
-        const result = await ctx.remote.account.signOut(ctx.accountUi.clientMetadata(ctx.locale.getLocale().active))
-        if (result.ok) setImpact(undefined)
-        else setFailed(true)
-      } catch { setFailed(true) }
-      finally { setBusy(false) }
-    }
-
-    const feedbackUrl = resolveFeedbackUrl()
-    const isWarning = impact !== undefined && impact !== 'signOutDescription'
-
-    return (
-      <KnobsPanel
-        scope={key}
-        heading={tPlugin('sectionTitle')}
-        className={`${prefix}-panel`}
-        data-dsh-hide-signed-in-card-settings=""
-        styles={styles}
-        after={canSignOut && impact !== undefined ? (
-          <Modal
-            open
-            title={t('signOut')}
-            closeLabel={t('close')}
-            tone={isWarning ? 'warning' : undefined}
-            description={t(impact)}
-            onClose={dismiss}
-            footer={(
-              <>
-                <Button variant="outline" disabled={busy} data-modal-autofocus="" onClick={dismiss}>
-                  {t('cancel')}
-                </Button>
-                <Button
-                  variant="primary"
-                  className={isWarning ? `${prefix}-confirm-danger` : undefined}
-                  disabled={busy}
-                  onClick={() => { void signOut() }}
-                >
-                  {t('signOut')}
-                </Button>
-              </>
-            )}
-          >
-            {failed ? <p className={`${prefix}-error`} role="alert">{t('failed')}</p> : undefined}
-          </Modal>
-        ) : undefined}
-      >
-        <KnobRow
-          icon={<IconUserOutlineMedium size={16} />}
-          title={t('signedIn')}
-          indicator={<StateDot state="done" />}
-          description={tPlugin(canSignOut ? 'signedInHint' : 'signedInReadOnlyHint')}
-          control={canSignOut ? (
-            <Button
-              variant="outline"
-              size="sm"
-              className={KNOBS_DANGER_CLASS}
-              icon={checking ? <StateDot state="ongoing" size={14} /> : <LogoutIcon />}
-              disabled={checking}
-              aria-busy={checking || undefined}
-              onClick={() => { void requestSignOut() }}
-            >
-              {t('signOut')}
-            </Button>
-          ) : undefined}
-        />
-        <KnobRow
-          icon={<IconPaperPlaneOutlineMedium size={16} />}
-          title={t('contactUs')}
-          description={tPlugin('feedbackHint')}
-          control={(
-            <a
-              className={KNOBS_LINK_BUTTON_CLASS}
-              href={feedbackUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${t('contactUs')} — ${tPlugin('openFeedback')}`}
-            >
-              <span>{tPlugin('openFeedback')}</span>
-              <IconRightUpOutlineRegular size={12} aria-hidden="true" />
-            </a>
+  return (
+    <KnobsPanel
+      scope={NS}
+      data-dsh-account-actions=""
+      styles={styles}
+      after={canSignOut && impact !== undefined ? (
+        <Modal
+          open
+          title={t('signOut')}
+          closeLabel={t('close')}
+          tone={isWarning ? 'warning' : undefined}
+          description={t(impact)}
+          onClose={dismiss}
+          footer={(
+            <>
+              <Button variant="outline" disabled={busy} data-modal-autofocus="" onClick={dismiss}>
+                {t('cancel')}
+              </Button>
+              <Button
+                variant="primary"
+                className={isWarning ? `${prefix}-confirm-danger` : undefined}
+                disabled={busy}
+                onClick={() => { void signOut() }}
+              >
+                {t('signOut')}
+              </Button>
+            </>
           )}
-        />
-      </KnobsPanel>
-    )
-  }
-
-  function signedIn() {
-    return ctx.accountUi.getSnapshot().view?.status === 'credential-stored'
-  }
-
-  const disposeSlot = ctx.slots.inject(slot, () => {
-    let unregister: (() => void) | undefined
-    const sync = () => {
-      if (signedIn()) unregister ??= ctx.slots.register({ name: slot, key, locale }, AccountActions)
-      else { unregister?.(); unregister = undefined }
-    }
-    const unsub = ctx.on('account-ui/change', sync)
-    sync()
-    return () => { unsub(); unregister?.() }
-  })
-
-  return () => {
-    disposeSlot()
-    disposeLocale()
-  }
+        >
+          {failed ? <p className={`${prefix}-error`} role="alert">{t('failed')}</p> : undefined}
+        </Modal>
+      ) : undefined}
+    >
+      <div className="dsh-hsic-actions">
+        <UpdateButton />
+        <a className={KNOBS_LINK_BUTTON_CLASS} href={feedbackUrl} target="_blank" rel="noopener noreferrer">
+          <span>{t('contactUs')}</span>
+          <IconRightUpOutlineRegular size={12} aria-hidden="true" />
+        </a>
+        {canSignOut && (
+          <Button
+            variant="outline"
+            size="sm"
+            className={KNOBS_DANGER_CLASS}
+            icon={checking ? <StateDot state="ongoing" size={14} /> : <LogoutIcon />}
+            disabled={checking}
+            aria-busy={checking || undefined}
+            onClick={() => { void requestSignOut() }}
+          >
+            {t('signOut')}
+          </Button>
+        )}
+      </div>
+    </KnobsPanel>
+  )
 }

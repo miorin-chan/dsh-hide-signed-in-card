@@ -2,7 +2,7 @@
   "name": "@miorin/dsh-hide-signed-in-card",
   "version": "0.1.3",
   "license": "MIT",
-  "description": "Hides the sidebar account card after sign-in and restores it when signed out.",
+  "description": "Moves the sidebar account menu and desktop update controls to the plugin settings.",
   "type": "module",
   "keywords": [
     "deepseek-harness",
@@ -46,6 +46,7 @@
       "inject": [
         "@deepseek-ai/dsh-api-remotes",
         "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings",
         "@deepseek-ai/dsh-client-ui-settings-account",
         "@deepseek-ai/dsh-client-ui-slots"
       ]
@@ -65,6 +66,7 @@
     "@deepseek-ai/dsh-api-remote-access": "0.3.0-rc.3",
     "@deepseek-ai/dsh-api-remotes": "0.3.0-rc.3",
     "@deepseek-ai/dsh-client-locale": "0.3.0-rc.3",
+    "@deepseek-ai/dsh-client-store": "0.3.0-rc.3",
     "@deepseek-ai/dsh-client-ui-layout": "0.3.0-rc.3",
     "@deepseek-ai/dsh-client-ui-plugin-manager": "0.3.0-rc.3",
     "@deepseek-ai/dsh-client-ui-primitives": "0.3.0-rc.3",

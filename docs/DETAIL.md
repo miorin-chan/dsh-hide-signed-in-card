@@ -1,2 +1,4 @@
-The card hides automatically after sign-in. The Settings shortcut still works.
-While signed in, use this plugin's settings to send feedback or sign out.
+Use the menu below to open Settings, send feedback, sign in or sign out.
+The Settings shortcut still works.
+
+[User guide](https://github.com/miorin-chan/dsh-hide-signed-in-card/blob/main/README.md)

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Hide signed-in card",
-    "description": "Hides the sidebar account card after sign-in and leaves it visible when signed out.",
+    "title": "Hide sidebar account card",
+    "description": "Moves the More or account menu and any desktop update from the sidebar to this plugin’s settings.",
     "detail": "docs/DETAIL.md"
   }
 }

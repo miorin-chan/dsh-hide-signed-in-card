@@ -1,86 +1,51 @@
-import type { BuiltInLocaleId, LocaleId } from '@deepseek-ai/dsh-client-locale/client'
+import { withKnobsLabels } from '@miorin/dsh-plugin-knobs-ui'
 
 export const NS = 'dsh-hide-signed-in-card'
-
-const en = {
-  sectionTitle: 'Account actions',
-  signedInHint: 'Sidebar account card is hidden while signed in.',
-  signedInReadOnlyHint: 'Sidebar account card is hidden while signed in.',
-  feedbackHint: 'Opens the official questionnaire in your browser without account or device metadata.',
-  openFeedback: 'Open',
-} as const
-
-export type LabelKey = keyof typeof en
-
-const zh: Record<LabelKey, string> = {
-  sectionTitle: '账号操作',
-  signedInHint: '侧栏账号卡片已隐藏，可在此退出登录。',
-  signedInReadOnlyHint: '已登录时自动隐藏侧栏账号卡片。',
-  feedbackHint: '在浏览器中打开官方反馈问卷，不附带账号或设备信息。',
-  openFeedback: '前往反馈',
-}
-
-const ja: Record<LabelKey, string> = {
-  sectionTitle: 'アカウント操作',
-  signedInHint: 'ログイン中はサイドバーのアカウントカードを非表示にしています。ここからログアウトできます。',
-  signedInReadOnlyHint: 'ログイン中はサイドバーのアカウントカードを非表示にしています。',
-  feedbackHint: 'アカウント情報やデバイス情報を送信せず、ブラウザで公式フィードバックフォームを開きます。',
-  openFeedback: '開く',
-}
-
-const de: Record<LabelKey, string> = {
-  sectionTitle: 'Kontoaktionen',
-  signedInHint: 'Die Kontokarte in der Seitenleiste ist während der Anmeldung ausgeblendet.',
-  signedInReadOnlyHint: 'Die Kontokarte in der Seitenleiste ist während der Anmeldung ausgeblendet.',
-  feedbackHint: 'Öffnet den offiziellen Fragebogen im Browser ohne Konto- oder Gerätemetadaten.',
-  openFeedback: 'Öffnen',
-}
-
-const es: Record<LabelKey, string> = {
-  sectionTitle: 'Acciones de cuenta',
-  signedInHint: 'La tarjeta de cuenta en la barra lateral está oculta mientras la sesión está iniciada.',
-  signedInReadOnlyHint: 'La tarjeta de cuenta en la barra lateral está oculta mientras la sesión está iniciada.',
-  feedbackHint: 'Abre el cuestionario oficial en el navegador sin metadatos de cuenta ni de dispositivo.',
-  openFeedback: 'Abrir',
-}
-
-const fr: Record<LabelKey, string> = {
-  sectionTitle: 'Actions du compte',
-  signedInHint: 'La carte de compte de la barre latérale est masquée lorsque vous êtes connecté.',
-  signedInReadOnlyHint: 'La carte de compte de la barre latérale est masquée lorsque vous êtes connecté.',
-  feedbackHint: 'Ouvre le questionnaire officiel dans votre navigateur sans métadonnées de compte ni d’appareil.',
-  openFeedback: 'Ouvrir',
-}
-
-const pt: Record<LabelKey, string> = {
-  sectionTitle: 'Ações da conta',
-  signedInHint: 'O cartão da conta na barra lateral fica oculto enquanto você estiver conectado.',
-  signedInReadOnlyHint: 'O cartão da conta na barra lateral fica oculto enquanto você estiver conectado.',
-  feedbackHint: 'Abre o questionário oficial no navegador sem metadados da conta ou do dispositivo.',
-  openFeedback: 'Abrir',
-}
-
-const ru: Record<LabelKey, string> = {
-  sectionTitle: 'Действия с аккаунтом',
-  signedInHint: 'Карточка аккаунта на боковой панели скрыта, пока выполнен вход.',
-  signedInReadOnlyHint: 'Карточка аккаунта на боковой панели скрыта, пока выполнен вход.',
-  feedbackHint: 'Открывает официальную форму обратной связи в браузере без данных аккаунта и устройства.',
-  openFeedback: 'Открыть',
-}
-
-export const LABELS: Record<BuiltInLocaleId, Record<LabelKey, string>> & Record<LocaleId, Record<LabelKey, string>> = {
-  en,
-  zh,
-  ja,
-  de,
-  es,
-  fr,
-  pt,
-  ru,
-}
+export const LABELS = withKnobsLabels({
+  en: {
+    sectionTitle: 'Sidebar actions',
+    showInAccount: 'Also show actions in Settings → Account',
+    hint: 'When signed in, see feedback, sign-out and available updates below your balance.',
+  },
+  zh: {
+    sectionTitle: '侧栏底部操作',
+    showInAccount: '同时在「账号与余额」中显示',
+    hint: '登录后，在设置页的余额下方显示意见反馈、退出登录和可用的更新。',
+  },
+  ja: {
+    sectionTitle: 'サイドバー下部の操作',
+    showInAccount: '「設定 → アカウント」にも表示',
+    hint: 'ログイン後、残高の下にフィードバック、ログアウト、利用可能な更新を表示します。',
+  },
+  de: {
+    sectionTitle: 'Aktionen der Seitenleiste',
+    showInAccount: 'Auch unter „Einstellungen → Konto“ anzeigen',
+    hint: 'Nach der Anmeldung Feedback, Abmeldung und verfügbare Updates unter dem Guthaben anzeigen.',
+  },
+  es: {
+    sectionTitle: 'Acciones de la barra lateral',
+    showInAccount: 'Mostrar también en «Configuración → Cuenta»',
+    hint: 'Al iniciar sesión, verás comentarios, cierre de sesión y actualizaciones disponibles debajo del saldo.',
+  },
+  fr: {
+    sectionTitle: 'Actions de la barre latérale',
+    showInAccount: 'Afficher aussi dans « Paramètres → Compte »',
+    hint: 'Après connexion, affiche les commentaires, la déconnexion et les mises à jour disponibles sous le solde.',
+  },
+  pt: {
+    sectionTitle: 'Ações da barra lateral',
+    showInAccount: 'Mostrar também em “Configurações → Conta”',
+    hint: 'Após entrar, mostra feedback, saída da conta e atualizações disponíveis abaixo do saldo.',
+  },
+  ru: {
+    sectionTitle: 'Действия боковой панели',
+    showInAccount: 'Также показывать в разделе «Настройки → Аккаунт»',
+    hint: 'После входа под балансом появятся кнопки обратной связи, выхода и доступных обновлений.',
+  },
+})
 
 declare module '@deepseek-ai/dsh-client-ui-slots' {
   interface LocaleNamespaceMap {
-    [NS]: LabelKey
+    [NS]: keyof typeof LABELS.en
   }
 }

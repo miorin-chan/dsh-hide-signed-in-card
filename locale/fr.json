@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Masquer la carte de compte après connexion",
-    "description": "Masque la carte de compte dans la barre latérale après la connexion et la laisse visible hors connexion."
+    "title": "Masquer la carte de compte dans la barre latérale",
+    "description": "Déplace le menu « Plus » ou le menu du compte et les mises à jour disponibles de la barre latérale vers les paramètres de cette extension."
   }
 }
