@@ -1,5 +1,4 @@
-# Activates the bundle. The Host half is inert; the Client half ships through
-# package.json `dsh.client` and carries Hide signed-in card.
+# Expose the account-page preference and activate the Client bundle.
 - insert:
     - id: dsh-hide-signed-in-card
       name: '@miorin/dsh-hide-signed-in-card'
