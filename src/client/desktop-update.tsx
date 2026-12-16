@@ -1,9 +1,12 @@
 import type { Context } from '@deepseek-ai/cordis'
-import { Button, IconDownloadOutlineRegular, StateDot, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
+import {
+  Button, IconDownloadOutlineRegular, IconRefreshOutlineRegular, StateDot, Tooltip,
+} from '@deepseek-ai/dsh-client-ui-primitives'
 import type {} from '@deepseek-ai/dsh-client-ui-settings-general/client'
 import type { DesktopUpdateFailureKind, DesktopUpdateView } from '@deepseek-ai/dsh-client-ui-settings-general/types'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type { HostObservable, PropsLocale, StoredEntry } from '@deepseek-ai/dsh-client-ui-slots'
+import { KnobRow } from '@miorin/dsh-plugin-knobs-ui'
 import { useMemo, useSyncExternalStore } from 'react'
 
 const SHELL = 'sidebar.settings'
@@ -78,7 +81,9 @@ function presentationFor({ presentation, failed }: DesktopUpdateView, t: Transla
   }
 }
 
-function Update({ source, t }: { source: UpdateSource; t: Translate }) {
+export type UpdateButtonProps = { rowTitle?: string }
+
+function Update({ source, t, rowTitle }: UpdateButtonProps & { source: UpdateSource; t: Translate }) {
   const store = source.hooks.desktopUpdate
   const view = useSyncExternalStore(store.subscribe, store.getSnapshot)
   const display = presentationFor(view, t)
@@ -86,13 +91,24 @@ function Update({ source, t }: { source: UpdateSource; t: Translate }) {
   const busy = view.opening || display.busy
   const icon = busy ? <StateDot state="ongoing" size={14} />
     : display.error ? <StateDot state="error" /> : <IconDownloadOutlineRegular size={14} />
-  return (
+  const control = (
     <Tooltip label={display.detail ?? display.label} side="top" portal>
       <Button variant="outline" size="sm" className="dsh-hsic-update" icon={icon}
         disabled={view.opening || display.disabled} aria-busy={busy} onClick={source.openDesktopUpdate}>
         {display.label}
       </Button>
     </Tooltip>
+  )
+  if (!rowTitle) return control
+  const version = view.presentation?.version
+  const release = version ? `DeepSeek Harness ${version}` : 'DeepSeek Harness'
+  return (
+    <KnobRow
+      icon={<IconRefreshOutlineRegular size={16} />}
+      title={rowTitle}
+      description={display.error ? display.detail ?? release : release}
+      control={control}
+    />
   )
 }
 
@@ -105,9 +121,9 @@ export function desktopUpdate(ctx: Context) {
     return useMemo(() => sourceFor(entry), [entry])
   }
 
-  function UpdateButton() {
+  function UpdateButton({ rowTitle }: UpdateButtonProps) {
     const source = useSource()
-    return source ? <Update source={source} t={t} /> : null
+    return source ? <Update source={source} t={t} rowTitle={rowTitle} /> : null
   }
 
   function SidebarStyle() {

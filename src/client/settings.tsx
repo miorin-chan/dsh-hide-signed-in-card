@@ -1,14 +1,17 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import { IconSettingsOutlineRegular, Switch } from '@deepseek-ai/dsh-client-ui-primitives'
+import {
+  IconPaperPlaneOutlineMedium, IconSettingsOutlineRegular, IconUserOutlineMedium, StateDot, Switch,
+} from '@deepseek-ai/dsh-client-ui-primitives'
 import type { ConfigForm } from '@deepseek-ai/dsh-client-ui-settings/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
-import { KnobItem, KnobRow, KnobsPanel, knobsFeedbackKey, knobsFeedbackTone, useKnobSave } from '@miorin/dsh-plugin-knobs-ui'
-import { useId, useLayoutEffect, useRef, useState, type ComponentType, type RefCallback } from 'react'
+import { KnobRow, KnobsPanel, knobsFeedbackKey, knobsFeedbackTone, useKnobSave } from '@miorin/dsh-plugin-knobs-ui'
+import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType, type RefCallback } from 'react'
 import { createPortal } from 'react-dom'
 import type { Preferences } from '../host'
-import { AccountActions } from './account-actions'
+import { AccountActions, FeedbackLink } from './account-actions'
 import { panelStyles } from './account-action-styles'
+import type { UpdateButtonProps } from './desktop-update'
 import { ACCOUNT_MODULE } from './launcher'
 import { NS } from './labels'
 
@@ -39,11 +42,36 @@ function useAccountTarget(enabled: boolean) {
 }
 
 export function registerSettings(
-  ctx: Context, attach: RefCallback<HTMLDivElement>, UpdateButton: ComponentType,
+  ctx: Context, attach: RefCallback<HTMLDivElement>, UpdateButton: ComponentType<UpdateButtonProps>,
 ) {
   const preferences = ctx.configForms.get<Preferences>(NS)
   const inject = (): Settings => ({ hooks: { preferences } })
   const write = (value: boolean) => preferences.set('showInAccount', value)
+  const account = ctx.locale.bind('settings.account')
+  const subscribe = (notify: () => void) => ctx.on('account-ui/change', notify)
+  const accountStatus = () => {
+    const { view, failed } = ctx.accountUi.getSnapshot()
+    return failed ? 'failed' : view?.status ?? 'loading'
+  }
+
+  function AccountRow({ t }: PropsLocale<typeof NS>) {
+    const status = useSyncExternalStore(subscribe, accountStatus)
+    const { title, state, description } = ({
+      'credential-stored': { title: 'signedIn', state: 'done', description: t('signedInHint') },
+      'signed-out': { title: 'signedOut', state: 'idle', description: t('signedOutHint') },
+      loading: { title: 'menu', state: 'ongoing', description: account('loading') },
+      failed: { title: 'menu', state: 'warning', description: t('statusUnavailable') },
+    } as const)[status]
+    return (
+      <KnobRow
+        icon={<IconUserOutlineMedium size={16} />}
+        title={account(title)}
+        indicator={<StateDot state={state} />}
+        description={description}
+        control={<div ref={attach} className="dsh-hsic-launcher" />}
+      />
+    )
+  }
 
   function Details({ view, t, usePreferences }: DetailProps) {
     const { status, writable, value } = usePreferences(state => state)
@@ -58,10 +86,14 @@ export function registerSettings(
     const toggle = () => { if (!disabled) void save.commit(!checked) }
     return (
       <KnobsPanel scope={key} heading={t('sectionTitle')} data-dsh-hide-signed-in-card-settings="" styles={panelStyles}>
-        <KnobItem className="dsh-hsic-toolbar">
-          <div ref={attach} className="dsh-hsic-launcher" />
-          <UpdateButton />
-        </KnobItem>
+        <AccountRow t={t} />
+        <KnobRow
+          icon={<IconPaperPlaneOutlineMedium size={16} />}
+          title={account('contactUs')}
+          description={t('feedbackHint')}
+          control={<FeedbackLink label={t('openFeedback')} />}
+        />
+        <UpdateButton rowTitle={t('desktopUpdate')} />
         <KnobRow
           icon={<IconSettingsOutlineRegular size={16} />}
           title={t('showInAccount')}

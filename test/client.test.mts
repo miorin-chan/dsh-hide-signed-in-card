@@ -23,6 +23,7 @@ const h = React.createElement
 const icon = () => h('svg', { 'aria-hidden': true })
 const primitives = {
   IconDownloadOutlineRegular: icon, IconRightUpOutlineRegular: icon, IconSettingsOutlineRegular: icon,
+  IconPaperPlaneOutlineMedium: icon, IconRefreshOutlineRegular: icon, IconUserOutlineMedium: icon,
   Button({ icon, children, ...props }) { return h('button', props, icon, children) },
   Tooltip({ label, children }) { return h('span', { title: label }, children) },
   StateDot({ state }) { return h('span', { 'data-state': state }) },
@@ -114,6 +115,10 @@ function activate(t, options = {}) {
   }
   plugin.apply({
     effect(install) { effects.push(install()) },
+    on(event, notify) {
+      assert.equal(event, 'account-ui/change')
+      return account.subscribe(notify)
+    },
     locale: {
       getLocale: () => ({ active: 'zh' }),
       bind,
@@ -127,7 +132,7 @@ function activate(t, options = {}) {
     },
     configForms: { get(key) { assert.equal(key, id); return form } },
     accountUi: {
-      getSnapshot: () => ({ view: account.getSnapshot() }),
+      getSnapshot: () => ({ view: account.getSnapshot(), failed: account.getSnapshot().failed }),
       clientMetadata: locale => ({ locale }),
     },
     remote: { account: {
@@ -195,6 +200,31 @@ function activate(t, options = {}) {
 const click = async button => { await act(async () => { button.props.onClick() }) }
 const buttons = page => page.root.findAllByType('button')
 const toggle = page => page.root.findByProps({ role: 'switch' })
+const rowTitles = page => page.root.findAllByProps({ className: 'knobs-title' }).map(node => node.props.children)
+
+test('detail status and menu stay together in one row; unknown and stale states never imply a valid session', t => {
+  const app = activate(t)
+  const detail = app.render(config)
+  const rows = () => detail.root.findAllByProps({ className: 'knobs-row' })
+  const check = (title, state, hint) => {
+    assert.deepEqual(rowTitles(detail), [title, 'contactUs', '同时在「账号与余额」中显示'])
+    assert.ok(rows()[0].findByProps({ 'data-state': state }))
+    assert.match(rows()[0].findByProps({ className: 'knobs-desc' }).props.children, hint)
+    assert.ok(rows()[0].findByProps({ className: 'dsh-hsic-launcher' }))
+    assert.equal(rows()[1].findByType('a').findByType('span').props.children, '前往反馈')
+    assert.equal(rows()[2].findByProps({ role: 'switch' }).props['aria-checked'], false)
+  }
+  check('menu', 'ongoing', /loading/)
+  act(() => app.account.publish({ status: 'signed-out' }))
+  check('signedOut', 'idle', /更多/)
+  act(() => app.account.publish({ status: 'credential-stored' }))
+  check('signedIn', 'done', /退出登录/)
+  act(() => app.account.publish({ status: 'credential-stored', failed: true }))
+  check('menu', 'warning', /无法获取/)
+  act(() => app.account.publish({ status: 'signed-out' }))
+  check('signedOut', 'idle', /更多/)
+  assert.deepEqual(app.calls, [])
+})
 
 test('detail owns the live shell launcher for unknown, signed-out and signed-in states; summary never claims it', t => {
   const app = activate(t)
@@ -284,7 +314,11 @@ test('updates follow the native source in both places and dispatch only the shel
   const update = (phase, extra = {}) => set({ presentation: { phase, ...extra } })
   assert.match(overlay.root.findByType('style').props.children, /settings.launcher.*~ button\[aria-disabled\]:not\(\[data-phase\]\)/)
   assert.equal(visible(detail).length, 0)
+  assert.ok(!rowTitles(detail).includes('桌面端更新'))
   update('available', { version: '1.2.3' })
+  assert.equal(rowTitles(detail)[2], '桌面端更新')
+  assert.deepEqual(rowTitles(page), [])
+  assert.ok(detail.root.findByProps({ className: 'knobs-desc', children: 'DeepSeek Harness 1.2.3' }))
   for (const tree of [detail, page]) {
     assert.equal(visible(tree)[0].props.children.at(-1), 'desktop.update.available')
     await click(visible(tree)[0])
@@ -302,12 +336,14 @@ test('updates follow the native source in both places and dispatch only the shel
   assert.equal(visible(page)[0].props['aria-busy'], true)
   update('error', { failure: 'download-space' })
   assert.ok(detail.root.findByProps({ title: 'desktop.update.downloadSpaceFailed' }))
+  assert.ok(detail.root.findByProps({ className: 'knobs-desc', children: 'desktop.update.downloadSpaceFailed' }))
   update('idle', { configurationError: 'format' })
   assert.ok(page.root.findByProps({ title: 'desktop.update.configuration.format' }))
   set({ failed: true })
   assert.equal(visible(detail)[0].props.children.at(-1), 'desktop.update.retry')
   update('idle')
   assert.equal(visible(page).length, 0)
+  assert.ok(!rowTitles(detail).includes('桌面端更新'))
   update('ready')
   act(() => app.ledger.get(shell).publish([{ ...app.general, inject: () => ({}) }]))
   assert.equal(visible(detail).length, 0)
@@ -324,9 +360,11 @@ test('feedback from both surfaces strips prefill fields and a denied sign-out le
   t.after(() => { delete globalThis.window; delete globalThis.__DSH_CONTACT_CONFIG__ })
   const app = activate(t, { status: 'credential-stored', enabled: true })
   const home = app.render(launcher)
-  app.render(config)
+  const detail = app.render(config)
   home.root.findByType('native-launcher').props.contactUs()
   assert.deepEqual(opened, [['https://example.com/form?hide_uid=1', '_blank', 'noopener,noreferrer']])
+  assert.equal(detail.root.findByType('a').props.href, opened[0][0])
+  assert.equal(detail.root.findByType('a').props.rel, 'noopener noreferrer')
   const denied = app.render(actions, { useRemoteAccess: path => path !== 'account/signOut' })
   assert.equal(buttons(denied).length, 0)
   const link = denied.root.findByType('a')

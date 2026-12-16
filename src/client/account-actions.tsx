@@ -48,6 +48,15 @@ export function resolveFeedbackUrl(): string {
   }
 }
 
+export function FeedbackLink({ label }: { label: string }) {
+  return (
+    <a className={KNOBS_LINK_BUTTON_CLASS} href={resolveFeedbackUrl()} target="_blank" rel="noopener noreferrer">
+      <span>{label}</span>
+      <IconRightUpOutlineRegular size={12} aria-hidden="true" />
+    </a>
+  )
+}
+
 // Upstream: @deepseek-ai/dsh-client-ui-settings-account 0.2.2-rc.5,
 // src/client/LogoutIcon.tsx (symbol `LogoutIcon`). See LICENSE.deepseek-harness (MIT).
 function LogoutIcon() {
@@ -101,7 +110,6 @@ export function AccountActions({ ctx, t, useRemoteAccess, UpdateButton }: Props)
     finally { setBusy(false) }
   }
 
-  const feedbackUrl = resolveFeedbackUrl()
   const isWarning = impact !== undefined && impact !== 'signOutDescription'
 
   return (
@@ -139,10 +147,7 @@ export function AccountActions({ ctx, t, useRemoteAccess, UpdateButton }: Props)
     >
       <div className="dsh-hsic-actions">
         <UpdateButton />
-        <a className={KNOBS_LINK_BUTTON_CLASS} href={feedbackUrl} target="_blank" rel="noopener noreferrer">
-          <span>{t('contactUs')}</span>
-          <IconRightUpOutlineRegular size={12} aria-hidden="true" />
-        </a>
+        <FeedbackLink label={t('contactUs')} />
         {canSignOut && (
           <Button
             variant="outline"

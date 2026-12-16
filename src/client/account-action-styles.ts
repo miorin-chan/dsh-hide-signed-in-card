@@ -14,25 +14,34 @@ export const styles = `
 `
 
 export const panelStyles = `
-.dsh-hsic-toolbar {
-  padding: 4px 0 12px;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .dsh-hsic-launcher {
-  --dsh-sidebar-row-padding: 10px;
-  --dsh-sidebar-paint-inset: 0px;
   display: flex;
   min-width: 0;
-  max-width: 100%;
 }
-.dsh-hsic-launcher:empty,
-.dsh-hsic-toolbar:not(:has(button)) { display: none; }
-.dsh-hsic-launcher button[aria-haspopup="menu"] {
-  background-color: var(--dsw-alias-interactive-bg-hover);
-  padding-inline: 10px;
+[data-dsh-hide-signed-in-card-settings] .knobs-item:has(.dsh-hsic-launcher:empty) {
+  display: none;
+}
+.dsh-hsic-launcher > [data-inset] {
+  margin-inline: 0;
+  max-width: min(220px, 44cqi);
+}
+.dsh-hsic-launcher button[aria-haspopup="menu"][data-signed-out] {
+  height: 28px;
+  padding: 0 10px;
+  gap: 6px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm, 8px);
+  box-shadow: inset 0 0 0 var(--dsh-hairline-width, 0.5px) var(--dsw-alias-border-l3);
+  font-size: 12px;
+  line-height: 18px;
+}
+.dsh-hsic-launcher button[data-signed-out="false"] > span:first-child {
+  width: 16px;
+  height: 16px;
+}
+.dsh-hsic-launcher button[data-signed-out="false"] > span:first-child svg {
+  width: 12px;
+  height: 12px;
 }
 .dsh-hsic-launcher button[aria-haspopup="menu"]::after {
   content: "";
@@ -42,11 +51,14 @@ export const panelStyles = `
   transform: translateY(-2px) rotate(45deg);
   border: solid var(--dsw-alias-label-secondary);
   border-width: 0 1.5px 1.5px 0;
-  margin-inline: 4px 2px;
+  margin-inline: 2px 1px;
 }
-@media (hover: hover) {
-  .dsh-hsic-launcher button[aria-haspopup="menu"]:hover {
-    background-color: var(--dsw-alias-interactive-bg-active);
-  }
+.dsh-hsic-launcher button[aria-expanded="true"],
+.dsh-hsic-launcher button:active {
+  background-color: var(--dsw-alias-interactive-bg-active);
+}
+.dsh-hsic-launcher button:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
 }
 `
