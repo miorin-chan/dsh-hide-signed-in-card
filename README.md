@@ -23,6 +23,7 @@ The option is off by default. Disabling the plugin restores the native sidebar c
 
 The Chinese interface below uses a local test account in DSH Web.
 
-![Account status, menu, feedback link and Account page toggle](docs/assets/screenshots/main-light.png)
+<picture> <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/main-dark.png"> <img width="798"
+alt="Account status, menu, feedback link and Account page toggle" src="docs/assets/screenshots/main-light.png">
+</picture>
 
-[Dark theme](docs/assets/screenshots/main-dark.png)

@@ -21,6 +21,6 @@
 
 以下截图来自 DSH Web 的本地演示账号，未使用真实账号。
 
-![插件详情中的登录状态、账号菜单、反馈入口和设置页开关](docs/assets/screenshots/main-light.png)
+<picture> <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/main-dark.png"> <img
+width="798" alt="插件详情中的登录状态、账号菜单、反馈入口和设置页开关" src="docs/assets/screenshots/main-light.png"> </picture>
 
-[深色主题](docs/assets/screenshots/main-dark.png)
