@@ -6,7 +6,6 @@ Moves the sidebar’s **More** or account menu and desktop update button to this
 whether you’re signed in or not.
 
 Build the source with `pnpm install`, then choose this directory under **Plugins** → **Add plugin**.
-This bundle targets the native Settings interface in DeepSeek Harness 0.3.0.
 
 Open **Plugins** → **Hide sidebar account card** → **Quick actions**.
 Select **More** or your account to open Settings, sign in or sign out.

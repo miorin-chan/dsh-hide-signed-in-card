@@ -4,7 +4,7 @@
 
 ## 实现边界
 
-DSH 0.3.0-rc.3 的设置外壳将侧栏按钮分为两个来源，
+当前 DSH 的设置外壳将侧栏按钮分为两个来源，
 见 `@deepseek-ai/dsh-client-ui-settings-general/src/client/SettingsRoot.tsx`。
 插件按来源复用入口，不搬动宿主管理的 DOM 节点。
 
