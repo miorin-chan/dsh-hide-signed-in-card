@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "owner": "@miorin/dsh-hide-signed-in-card",
+  "items": [
+    {
+      "id": "enabled",
+      "control": "switch",
+      "title": {
+        "de": "Kontokarte aus der Seitenleiste ausblenden",
+        "en": "Hide sidebar account card",
+        "es": "Ocultar la tarjeta de cuenta de la barra lateral",
+        "fr": "Masquer la carte de compte dans la barre latérale",
+        "ja": "サイドバーのアカウントカードを隠す",
+        "pt": "Ocultar o cartão da conta na barra lateral",
+        "ru": "Скрыть карточку аккаунта на боковой панели",
+        "zh": "隐藏侧栏账号卡片"
+      },
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "de": "Ein",
+            "en": "On",
+            "es": "Activado",
+            "fr": "Activé",
+            "ja": "オン",
+            "pt": "Ativado",
+            "ru": "Вкл.",
+            "zh": "开启"
+          },
+          "target": { "enabled": true }
+        },
+        {
+          "id": "off",
+          "label": {
+            "de": "Aus",
+            "en": "Off",
+            "es": "Desactivado",
+            "fr": "Désactivé",
+            "ja": "オフ",
+            "pt": "Desativado",
+            "ru": "Выкл.",
+            "zh": "关闭"
+          },
+          "target": { "enabled": false }
+        }
+      ]
+    }
+  ]
+}
