@@ -22,7 +22,7 @@
   从 `settings.action` 跟踪对话框内的原生账号 `settings.section` 条目，用 Portal 在余额后挂载额外操作。
   切换页面或关闭设置时撤下。`src/client/account-actions.tsx` 复用反馈链接，在退出前检查权限和任务影响。
 
-上游代码及资源归属见 [DSH 许可](../LICENSE.deepseek-harness) 和 [Host 依赖声明](../THIRD_PARTY_NOTICES)。
+上游代码、资源归属与 Host 内联依赖声明见 [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)。
 
 ## 验证
 

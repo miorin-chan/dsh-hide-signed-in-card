@@ -58,7 +58,7 @@ export function FeedbackLink({ label }: { label: string }) {
 }
 
 // Upstream: @deepseek-ai/dsh-client-ui-settings-account 0.2.2-rc.5,
-// src/client/LogoutIcon.tsx (symbol `LogoutIcon`). See LICENSE.deepseek-harness (MIT).
+// src/client/LogoutIcon.tsx (symbol `LogoutIcon`). See THIRD-PARTY-NOTICES.md (MIT).
 function LogoutIcon() {
   return (
     <span style={{ width: 16, height: 16, position: 'relative' }} aria-hidden="true">

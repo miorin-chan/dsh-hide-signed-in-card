@@ -33,7 +33,7 @@ function sourceFor(entry?: StoredEntry): UpdateSource | undefined {
 type Translate = PropsLocale<'settings'>['t']
 
 // DSH 0.3.0-rc.3, @deepseek-ai/dsh-client-ui-settings-general,
-// src/client/DesktopUpdateIndicator.tsx (updateCopy). See LICENSE.deepseek-harness.
+// src/client/DesktopUpdateIndicator.tsx (updateCopy). See THIRD-PARTY-NOTICES.md.
 const failureKeys = {
   configuration: 'configurationFailed',
   check: 'checkFailed',

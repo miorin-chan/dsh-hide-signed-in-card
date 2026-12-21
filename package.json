@@ -18,12 +18,11 @@
   "files": [
     "index.js",
     "client.js",
-    "LICENSE.deepseek-harness",
-    "THIRD_PARTY_NOTICES",
     "cordis.patch.yml",
     "atlas/settings.json",
     "locale/*.json",
     "icon.svg",
+    "THIRD-PARTY-NOTICES.md",
     "README.md",
     "AGENTS.md",
     "AGENTS.local.md",
