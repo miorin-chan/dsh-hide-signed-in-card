@@ -5,6 +5,7 @@
     {
       "id": "enabled",
       "control": "switch",
+      "group": "@miorin/dsh-atlas-profile#layout",
       "title": {
         "de": "Kontokarte aus der Seitenleiste ausblenden",
         "en": "Hide sidebar account card",
