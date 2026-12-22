@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5 — 2026-12-22
+
+- Expose the native plugin switch to Atlas and unify third-party notices into `THIRD-PARTY-NOTICES.md`.
+- Shorten the plugin detail page and align localized copy across eight locales.
+
 ## 0.1.4 — 2026-12-19
 
 - Move sidebar account and update controls into plugin settings with an opt-in persisted account page action,
