@@ -48,8 +48,8 @@ export const LABELS = withKnobsLabels({
   },
   es: {
     sectionTitle: 'Acciones rápidas',
-    signedInHint: 'Usa el menú de la cuenta para abrir Configuración o cerrar sesión.',
-    signedOutHint: 'En «Más» puedes abrir Configuración o iniciar sesión en DeepSeek.',
+    signedInHint: 'Use el menú de la cuenta para abrir Configuración o cerrar sesión.',
+    signedOutHint: 'En «Más» puede abrir Configuración o iniciar sesión en DeepSeek.',
     statusUnavailable: 'No se puede comprobar el estado de la sesión.',
     feedbackHint: 'Abre el formulario oficial en el navegador sin rellenar datos de la cuenta ni del dispositivo.',
     openFeedback: 'Enviar comentarios',
