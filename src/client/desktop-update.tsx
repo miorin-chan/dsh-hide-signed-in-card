@@ -32,7 +32,7 @@ function sourceFor(entry?: StoredEntry): UpdateSource | undefined {
 
 type Translate = PropsLocale<'settings'>['t']
 
-// DSH 0.3.0-rc.3, @deepseek-ai/dsh-client-ui-settings-general,
+// DSH 0.4.0-alpha.1, @deepseek-ai/dsh-client-ui-settings-general,
 // src/client/DesktopUpdateIndicator.tsx (updateCopy). See THIRD-PARTY-NOTICES.md.
 const failureKeys = {
   configuration: 'configurationFailed',
@@ -46,7 +46,6 @@ const failureKeys = {
   install: 'installFailed',
   'install-network': 'installNetworkFailed',
   'stop-failed': 'stopFailed',
-  'tasks-changed': 'tasksChanged',
   'tasks-unavailable': 'tasksUnavailable',
   'fullscreen-timeout': 'fullscreenTimeout',
 } as const satisfies Record<DesktopUpdateFailureKind, string>

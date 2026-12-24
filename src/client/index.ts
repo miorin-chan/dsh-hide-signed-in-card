@@ -6,7 +6,7 @@ import { registerLauncher } from './launcher'
 import { LABELS, NS } from './labels'
 import { registerSettings } from './settings'
 
-export const inject = ['slots', 'locale', 'remote', 'remote.account', 'accountUi', 'configForms']
+export const inject = ['slots', 'locale', 'remote', 'remote:account', 'accountUi', 'configForms']
 
 export function apply(ctx: Context): void {
   const { UpdateButton, SidebarStyle } = desktopUpdate(ctx)
