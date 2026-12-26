@@ -1,6 +1,6 @@
 {
   "name": "@miorin/dsh-hide-signed-in-card",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "license": "MIT",
   "description": "Moves the sidebar account menu and desktop update controls to the plugin settings.",
   "type": "module",
