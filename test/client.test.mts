@@ -3,15 +3,15 @@ import { test } from 'node:test'
 import * as React from 'react'
 import * as runtime from 'react/jsx-runtime'
 import { act, create } from 'react-test-renderer'
+import {
+  assertEightLocaleParity,
+  createObservableSource,
+  createTestConfigForm,
+  createTestContext,
+  loadClientBundle,
+} from '@miorin/dsh-plugin-test-kit'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
-let registration
-globalThis.window = { __ModuleLoader__: { load(entry) { registration = entry } } }
-try {
-  await import('../client.js')
-} finally {
-  delete globalThis.window
-}
 
 const id = 'dsh-hide-signed-in-card'
 const pkg = `@miorin/${id}`
@@ -20,40 +20,23 @@ const actions = 'settings.action'
 const launcher = 'settings.launcher'
 const shell = 'sidebar.settings'
 const h = React.createElement
-const icon = () => h('svg', { 'aria-hidden': true })
-const primitives = {
-  IconDownloadOutlineRegular: icon, IconRightUpOutlineRegular: icon, IconSettingsOutlineRegular: icon,
-  IconPaperPlaneOutlineMedium: icon, IconRefreshOutlineRegular: icon, IconUserOutlineMedium: icon,
-  Button({ icon, children, ...props }) { return h('button', props, icon, children) },
-  Tooltip({ label, children }) { return h('span', { title: label }, children) },
-  StateDot({ state }) { return h('span', { 'data-state': state }) },
-  Switch({ label, checked, onChange, disabled }) {
-    return h('button', { role: 'switch', 'aria-label': label, 'aria-checked': checked, disabled, onClick: () => onChange(!checked) })
-  },
-  Modal({ open, title, description, tone, children, footer }) {
-    return open ? h('div', { role: 'dialog', title, description, tone }, children, footer) : null
-  },
-}
 
-assert.equal(registration.id, pkg)
-const plugin = registration.factory(name => {
-  if (name === 'react') return React
-  if (name === 'react/jsx-runtime') return runtime
-  if (name === 'react-dom') return { createPortal: (child, target) => h('portal', { target }, child) }
-  if (name === '@deepseek-ai/dsh-client-ui-primitives') return primitives
-  throw new Error(`Unexpected module request: ${name}`)
+const bundle = loadClientBundle(new URL('../client.js', import.meta.url), {
+  expectedId: pkg,
+  react: React,
+  jsxRuntime: runtime,
+  primitiveOverrides: {
+    Tooltip({ label, children }) { return h('span', { title: label }, children) },
+    StateDot({ state }) { return h('span', { 'data-state': state }) },
+    Modal({ open, title, description, tone, children, footer }) {
+      return open ? h('div', { role: 'dialog', title, description, tone }, children, footer) : null
+    },
+  },
+  modules: {
+    'react-dom': { createPortal: (child, target) => h('portal', { target }, child) },
+  },
 })
-
-function source(initial) {
-  const listeners = new Set()
-  let value = initial
-  return {
-    subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener) },
-    getSnapshot: () => value,
-    publish(next) { value = next; for (const listener of listeners) listener() },
-    assertUnused() { assert.equal(listeners.size, 0) },
-  }
-}
+const plugin = bundle.plugin
 
 // The fixture represents the host boundary, not the menu implementation.
 function NativeLauncher({ useAccount, ...props }) {
@@ -61,23 +44,22 @@ function NativeLauncher({ useAccount, ...props }) {
 }
 
 function activate(t, options = {}) {
-  const effects = []
-  const entries = new Map()
   const trees = []
   const calls = []
-  const account = source({ status: options.status })
-  const update = source({ failed: false, opening: false })
-  const form = source({
-    status: 'ready', writable: options.writable ?? true, value: { showInAccount: options.enabled ?? false },
-  })
-  form.set = async (field, next) => {
-    calls.push([field, next])
-    if (options.reject) return false
-    form.publish({ ...form.getSnapshot(), value: { [field]: next } })
-    return true
-  }
+  const account = createObservableSource({ status: options.status })
+  const update = createObservableSource({ failed: false, opening: false })
+  const form = createTestConfigForm(
+    { showInAccount: options.enabled ?? false },
+    {
+      status: 'ready',
+      writable: options.writable ?? true,
+      rejectWrites: options.reject ?? false,
+    },
+  )
   const native = {
-    component: NativeLauncher, module: '@deepseek-ai/dsh-client-ui-settings-account', locale: 'settings.account',
+    component: NativeLauncher,
+    module: '@deepseek-ai/dsh-client-ui-settings-account',
+    locale: 'settings.account',
     options: {},
     inject: () => ({
       hooks: { account }, start: () => calls.push('start'), signOut: () => calls.push('nativeSignOut'),
@@ -85,69 +67,61 @@ function activate(t, options = {}) {
     }),
   }
   const general = {
-    module: '@deepseek-ai/dsh-client-ui-settings-general', options: {},
+    module: '@deepseek-ai/dsh-client-ui-settings-general',
+    options: {},
     inject: () => ({ hooks: { desktopUpdate: update }, openDesktopUpdate: () => calls.push('openUpdate') }),
   }
-  const ledger = new Map([[launcher, source(options.noLauncher ? [] : [native])], [shell, source([general])]])
-  const slots = {
-    entries: name => ledger.get(name)?.getSnapshot() ?? [],
-    entriesOfSlot: name => slots.entries(name).slice(0, 1),
-    subscribe: (name, fn) => ledger.get(name).subscribe(fn),
-    inject(name, mount) {
-      const dispose = mount()
-      effects.push(dispose)
-      return dispose
-    },
-    register({ name, id: entryId, key, inject, locale, priority }, component) {
-      if (name === config) assert.equal(key, pkg)
-      if (name === actions || name === 'shell.overlay') assert.equal(entryId, id)
-      if (name === launcher) assert.equal(priority, -1)
-      assert.ok(!entries.has(name))
-      const entry = { component, inject, locale }
-      entries.set(name, entry)
-      return () => { entries.delete(name) }
-    },
-  }
-  let labels
-  const bind = ns => (key, params) => {
-    if (ns === id) return labels.zh[key]
-    return params?.percent !== undefined ? key + ':' + params.percent : key
-  }
-  plugin.apply({
-    effect(install) { effects.push(install()) },
-    on(event, notify) {
-      assert.equal(event, 'account-ui/change')
-      return account.subscribe(notify)
-    },
-    locale: {
-      getLocale: () => ({ active: 'zh' }),
-      bind,
-      register(ns, translations) {
-        assert.equal(ns, id)
-        assert.deepEqual(Object.keys(translations).sort(), ['de', 'en', 'es', 'fr', 'ja', 'pt', 'ru', 'zh'])
-        for (const table of Object.values(translations)) assert.deepEqual(Object.keys(table), Object.keys(translations.en))
-        labels = translations
-        return () => { labels = undefined }
+  const ctx = createTestContext({
+    activeLocale: 'zh',
+    services: {
+      accountUi: {
+        getSnapshot: () => ({ view: account.getSnapshot(), failed: account.getSnapshot().failed }),
+        clientMetadata: locale => ({ locale }),
       },
+      remote: { account: {
+        async hasRunningAccountTasks() {
+          calls.push('check')
+          if (options.checkFails) throw new Error('unavailable')
+          return { ok: true, value: options.running ?? false }
+        },
+        async signOut(metadata) {
+          calls.push(['signOut', metadata])
+          return { ok: !options.failFirst || calls.filter(Array.isArray).length > 1 }
+        },
+      } },
     },
-    configForms: { get(key) { assert.equal(key, id); return form } },
-    accountUi: {
-      getSnapshot: () => ({ view: account.getSnapshot(), failed: account.getSnapshot().failed }),
-      clientMetadata: locale => ({ locale }),
-    },
-    remote: { account: {
-      async hasRunningAccountTasks() {
-        calls.push('check')
-        if (options.checkFails) throw new Error('unavailable')
-        return { ok: true, value: options.running ?? false }
-      },
-      async signOut(metadata) {
-        calls.push(['signOut', metadata])
-        return { ok: !options.failFirst || calls.filter(Array.isArray).length > 1 }
-      },
-    } },
-    slots,
   })
+  ctx.configForms.register(id, form)
+  const disposeSettingsLocale = ctx.locale.register('settings', {
+    zh: { 'desktop.update.progress': 'desktop.update.progress:{percent}' },
+  })
+  const unsubAccountEvent = account.subscribe(() => ctx.emit('account-ui/change'))
+  // Host-owned slots carry flat DSH entry metadata (`module`, `locale`, `inject`, `component`).
+  const ledger = new Map([
+    [launcher, createObservableSource(options.noLauncher ? [] : [native])],
+    [shell, createObservableSource([general])],
+  ])
+  const hostSlots = ctx.slots
+  const customSlots = Object.create(hostSlots)
+  customSlots.entries = name => ledger.get(name)?.getSnapshot() ?? hostSlots.entries(name)
+  customSlots.entriesOfSlot = name => ledger.get(name)?.getSnapshot().slice(0, 1) ?? hostSlots.entriesOfSlot(name)
+  customSlots.subscribe = (name, fn) => ledger.get(name)?.subscribe(fn) ?? hostSlots.subscribe(name, fn)
+  ctx.setService('slots', customSlots)
+  const entries = {
+    has: name => hostSlots.has(name),
+    get: name => hostSlots.get(name),
+  }
+
+  plugin.apply(ctx)
+  assertEightLocaleParity(ctx.locale.getNamespace(id))
+  const configEntry = hostSlots.require(config)
+  assert.equal(configEntry.options.key, pkg)
+  assert.equal(hostSlots.require(actions).options.id, id)
+  assert.equal(hostSlots.require('shell.overlay').options.id, id)
+  if (!options.noLauncher) {
+    assert.equal(hostSlots.require(launcher).options.priority, -1)
+  }
+
   let item = options.status === 'credential-stored' ? 'account' : null
   const dialog = {
     querySelector(selector) {
@@ -156,23 +130,30 @@ function activate(t, options = {}) {
     },
   }
   const observers = new Set()
-  globalThis.MutationObserver = class {
-    constructor(callback) { this.callback = callback }
-    observe(element) { assert.equal(element, dialog); observers.add(this.callback) }
-    disconnect() { observers.delete(this.callback) }
-  }
+  const prevMutationObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver')
+  Object.defineProperty(globalThis, 'MutationObserver', {
+    value: class {
+      constructor(callback) { this.callback = callback }
+      observe(element) { assert.equal(element, dialog); observers.add(this.callback) }
+      disconnect() { observers.delete(this.callback) }
+    },
+    configurable: true,
+    writable: true,
+  })
   const setSection = target => { item = target; for (const fn of observers) fn() }
   const render = (name, props = {}) => {
-    const { component, inject, locale } = entries.get(name)
-    const injected = inject?.() ?? {}
+    const entry = entries.get(name)
+    assert.ok(entry, `expected plugin slot entry for ${name}`)
+    const injected = entry.options.inject?.() ?? {}
     const bound = { ...injected }
     for (const [key, store] of Object.entries(injected.hooks ?? {})) {
       bound['use' + key[0].toUpperCase() + key.slice(1)] = select =>
         select(React.useSyncExternalStore(store.subscribe, store.getSnapshot))
     }
+    const tFn = typeof entry.options.locale === 'string' ? ctx.locale.bind(entry.options.locale) : undefined
     let tree
     act(() => {
-      tree = create(h(component, { ...bound, view: 'page', t: bind(locale), useRemoteAccess: () => true, ...props }), {
+      tree = create(h(entry.component, { ...bound, view: 'page', t: tFn, useRemoteAccess: () => true, ...props }), {
         createNodeMock(element) {
           if (element.props.className === 'dsh-hsic-launcher') return props.target ?? 'detail'
           if (element.type === 'span' && element.props.hidden) return {
@@ -187,12 +168,17 @@ function activate(t, options = {}) {
   }
   t.after(() => {
     act(() => { for (const tree of trees) tree.unmount() })
-    for (const dispose of effects.reverse()) dispose()
-    delete globalThis.MutationObserver
-    assert.equal(entries.size, 0)
+    unsubAccountEvent()
+    disposeSettingsLocale()
+    ctx.disposeSync()
+    if (prevMutationObserver !== undefined) {
+      Object.defineProperty(globalThis, 'MutationObserver', prevMutationObserver)
+    } else {
+      Reflect.deleteProperty(globalThis, 'MutationObserver')
+    }
     assert.equal(observers.size, 0)
-    assert.equal(labels, undefined)
-    for (const store of [form, update, account, ...ledger.values()]) store.assertUnused()
+    assert.equal(ctx.locale.hasNamespace(id), false)
+    ctx.assertClean([form, update, account, ...ledger.values()])
   })
   return { render, calls, entries, form, account, update, native, general, ledger, setSection }
 }
@@ -286,7 +272,7 @@ test('the switch persists through the host, only projecting non-duplicate action
   act(() => app.setSection('next-account'))
   assert.equal(page.root.findByType('portal').props.target, 'next-account')
   await click(toggle(detail))
-  assert.deepEqual(app.calls, [['showInAccount', true], ['showInAccount', false]])
+  assert.deepEqual(app.form.setCalls, [['showInAccount', true], ['showInAccount', false]])
   assert.equal(page.toJSON(), null)
 })
 
@@ -296,7 +282,7 @@ test('read-only and refused changes do not expose actions or claim the preferenc
   const page = app.render(actions)
   assert.equal(toggle(detail).props.disabled, true)
   await click(toggle(detail))
-  assert.deepEqual(app.calls, [])
+  assert.deepEqual(app.form.setCalls, [])
   act(() => app.form.publish({ ...app.form.getSnapshot(), writable: true }))
   await click(toggle(detail))
   assert.equal(toggle(detail).props['aria-checked'], false)
@@ -348,16 +334,27 @@ test('updates follow the native source in both places and dispatch only the shel
   act(() => app.ledger.get(shell).publish([{ ...app.general, inject: () => ({}) }]))
   assert.equal(visible(detail).length, 0)
   assert.equal(overlay.toJSON(), null)
-  app.update.assertUnused()
+  assert.equal(app.update.listenerCount, 0)
 })
 
 test('feedback from both surfaces strips prefill fields and a denied sign-out leaves only feedback', t => {
   const opened = []
-  globalThis.window = { open: (...args) => opened.push(args) }
+  const prevWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  const prevContactConfig = Object.getOwnPropertyDescriptor(globalThis, '__DSH_CONTACT_CONFIG__')
+  Object.defineProperty(globalThis, 'window', {
+    value: { open: (...args) => opened.push(args) },
+    configurable: true,
+    writable: true,
+  })
   globalThis.__DSH_CONTACT_CONFIG__ = {
     contactFormUrl: 'https://example.com/form?prefill_uid=123&prefill_device_info=mac&hide_uid=1',
   }
-  t.after(() => { delete globalThis.window; delete globalThis.__DSH_CONTACT_CONFIG__ })
+  t.after(() => {
+    if (prevWindow !== undefined) Object.defineProperty(globalThis, 'window', prevWindow)
+    else Reflect.deleteProperty(globalThis, 'window')
+    if (prevContactConfig !== undefined) Object.defineProperty(globalThis, '__DSH_CONTACT_CONFIG__', prevContactConfig)
+    else Reflect.deleteProperty(globalThis, '__DSH_CONTACT_CONFIG__')
+  })
   const app = activate(t, { status: 'credential-stored', enabled: true })
   const home = app.render(launcher)
   const detail = app.render(config)
