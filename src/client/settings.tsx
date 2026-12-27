@@ -5,7 +5,7 @@ import {
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { ConfigForm } from '@deepseek-ai/dsh-client-ui-settings/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
-import { KnobRow, KnobsPanel, knobsFeedbackKey, knobsFeedbackTone, useKnobSave } from '@miorin/dsh-plugin-knobs-ui'
+import { KnobRow, KnobsPanel, useKnobField } from '@miorin/dsh-plugin-knobs-ui'
 import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType, type RefCallback } from 'react'
 import { createPortal } from 'react-dom'
 import type { Preferences } from '../host'
@@ -75,15 +75,16 @@ export function registerSettings(
 
   function Details({ view, t, usePreferences }: DetailProps) {
     const { status, writable, value } = usePreferences(state => state)
-    const save = useKnobSave(write)
+    const field = useKnobField({
+      value: value?.showInAccount === true,
+      status,
+      writable,
+      save: write,
+    })
     const id = useId()
     if (view !== 'page') return null
 
-    const saving = save.pending !== undefined
-    const feedback = knobsFeedbackKey({ status, writable, saving, failed: save.failed })
-    const disabled = status !== 'ready' || !writable || saving
-    const checked = save.pending ?? (value?.showInAccount === true)
-    const toggle = () => { if (!disabled) void save.commit(!checked) }
+    const toggle = () => { void field.commit(!field.value) }
     return (
       <KnobsPanel scope={key} heading={t('sectionTitle')} data-dsh-hide-signed-in-card-settings="" styles={panelStyles}>
         <AccountRow t={t} />
@@ -97,11 +98,11 @@ export function registerSettings(
         <KnobRow
           icon={<IconSettingsOutlineRegular size={16} />}
           title={t('showInAccount')}
-          onTitleClick={disabled ? undefined : toggle}
+          onTitleClick={field.disabled ? undefined : toggle}
           description={t('hint')}
           descriptionId={id}
-          feedback={feedback && { text: t(feedback), tone: knobsFeedbackTone(feedback) }}
-          control={<Switch label={t('showInAccount')} checked={checked} onChange={toggle} disabled={disabled} describedBy={id} />}
+          feedback={field.rowFeedback(t)}
+          control={<Switch label={t('showInAccount')} checked={field.value} onChange={toggle} disabled={field.disabled} describedBy={id} />}
         />
       </KnobsPanel>
     )
