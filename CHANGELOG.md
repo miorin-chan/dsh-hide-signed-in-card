@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7 — 2026-12-28
+
+- Explain in Atlas where the account menu and update button move and how to open DSH settings by keyboard.
+
 ## 0.1.6 — 2026-12-26
 
 - Support the DSH 0.4.0 release line (desktop update failure kinds and colon remote service key).
