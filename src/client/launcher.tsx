@@ -2,7 +2,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import type { AccountMenuProps, AccountSectionInjected } from '@deepseek-ai/dsh-client-ui-settings-account/client'
 import type { StoredEntry } from '@deepseek-ai/dsh-client-ui-slots'
 import { useSyncExternalStore, type ComponentType } from 'react'
-import { createPortal } from 'react-dom'
+import { createPortal } from '@miorin/dsh-client-micro-ui/portal'
 import { resolveFeedbackUrl } from './account-actions'
 
 const SLOT = 'settings.launcher'
