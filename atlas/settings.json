@@ -2,7 +2,7 @@
   "version": 1,
   "owner": "@miorin/dsh-hide-signed-in-card",
   "flags": {
-    "significantWorkflowChange": {
+    "workflowImpact": {
       "en": "Moves the More or account menu and any desktop update from the sidebar to this plugin’s settings.",
       "zh": "将侧栏底部的「更多」或账号菜单和可用的「新版本」入口移到本插件设置。",
       "ja": "サイドバー下部の「その他」またはアカウントメニューと、利用可能な更新のボタンをこのプラグインの設定に移します。",
