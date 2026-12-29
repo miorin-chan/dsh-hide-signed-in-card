@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8 — 2026-12-29
+
+- Adopt shared createPortal helper.
+
 ## 0.1.7 — 2026-12-28
 
 - Explain in Atlas where the account menu and update button move and how to open DSH settings by keyboard.

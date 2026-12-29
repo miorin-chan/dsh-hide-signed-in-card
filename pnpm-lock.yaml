@@ -60,8 +60,8 @@ importers:
         specifier: 3.21.0
         version: 3.21.0
       '@miorin/dsh-client-micro-ui':
-        specifier: link:../../packages/dsh-client-micro-ui
-        version: link:../../packages/dsh-client-micro-ui
+        specifier: 0.1.2
+        version: 0.1.2(react@19.3.1)
       '@miorin/dsh-plugin-knobs-ui':
         specifier: 0.1.5
         version: 0.1.5(react@19.3.1)
@@ -499,6 +499,15 @@ packages:
   '@eslint-community/regexpp@4.12.4':
     resolution: {integrity: sha512-1qH3WeISXHFS8P3QI0lntHlMrlfTh1OarxlRbPNDEkSCqoyXC3apBE7MDyRKOL8HpuW48aQtff30wvEFww/4ww==}
     engines: {node: ^12.0.0 || ^14.0.0 || >=16.0.0}
+
+  '@miorin/dsh-client-micro-ui@0.1.2':
+    resolution: {integrity: sha512-y2R2fa/HA51eoxfhWe0wISaIn7ns4dpfvMXDZlONDe6+gkDKTAolVWcgZJcHztxHSjY7eKhcPPn6+ANtfrxm+Q==}
+    engines: {node: ^22.18.0 || >=24.11.0}
+    peerDependencies:
+      react: ^18.3.0 || ^19.0.0
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   '@miorin/dsh-plugin-knobs-ui@0.1.5':
     resolution: {integrity: sha512-/h3vWgZW3jdyhzcYzHjdqTVIvyd3QjiqQWOWGBSkN9ULxh9r7V1FhqweyOxdJQQ+0fMR8WMPT8dHagSZjgKCCQ==}
@@ -1073,6 +1082,10 @@ snapshots:
     optional: true
 
   '@eslint-community/regexpp@4.12.4': {}
+
+  '@miorin/dsh-client-micro-ui@0.1.2(react@19.3.1)':
+    optionalDependencies:
+      react: 19.3.1
 
   '@miorin/dsh-plugin-knobs-ui@0.1.5(react@19.3.1)':
     dependencies:

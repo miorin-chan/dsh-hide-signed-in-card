@@ -47,3 +47,4 @@ minimumReleaseAgeExclude:
   - '@deepseek-ai/dsh-util-values@0.3.0-rc.3'
   - '@deepseek-ai/schemastery@3.20.1'
   - '@deepseek-ai/dsh-client-store@0.3.0-rc.3'
+  - '@miorin/dsh-client-micro-ui@0.1.2'
