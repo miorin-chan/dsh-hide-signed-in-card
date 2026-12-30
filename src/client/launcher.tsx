@@ -13,7 +13,7 @@ function openFeedback() {
 }
 
 /** One native menu, including its dialogs, even as the detail page opens and closes. */
-export function registerLauncher(ctx: Context) {
+export function registerLauncher(ctx: Pick<Context, 'slots'>) {
   const targets = new Set<HTMLDivElement>()
   const listeners = new Set<() => void>()
   const subscribe = (listener: () => void) => {

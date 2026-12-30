@@ -12,6 +12,6 @@ export const Config = z.object({
   showInAccount: z.boolean().default(false).volatile(),
 })
 
-export function apply(ctx: Context): void {
+export function apply(ctx: Pick<Context, 'fiber' | 'inject'>): void {
   disableAutoSettingsForm(ctx)
 }

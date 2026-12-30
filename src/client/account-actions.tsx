@@ -25,7 +25,7 @@ const DEFAULT_FEEDBACK_URL = 'https://trtgsjkv6r.feishu.cn/share/base/form/shrcn
 
 type Impact = 'signOutDescription' | 'signOutRunningDescription' | 'signOutUnknownDescription'
 type Props = Pick<PropsRuntime<typeof slot>, 'useRemoteAccess'> & PropsLocale<typeof locale> & {
-  ctx: Context
+  ctx: Pick<Context, 'accountUi' | 'locale' | 'remote'>
   UpdateButton: ComponentType
 }
 

@@ -1,4 +1,4 @@
-import type { Context } from '@deepseek-ai/cordis'
+import type { PluginContext } from './index.js'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import {
   IconPaperPlaneOutlineMedium, IconSettingsOutlineRegular, IconUserOutlineMedium, StateDot, Switch,
@@ -42,7 +42,7 @@ function useAccountTarget(enabled: boolean) {
 }
 
 export function registerSettings(
-  ctx: Context, attach: RefCallback<HTMLDivElement>, UpdateButton: ComponentType<UpdateButtonProps>,
+  ctx: PluginContext, attach: RefCallback<HTMLDivElement>, UpdateButton: ComponentType<UpdateButtonProps>,
 ) {
   const preferences = ctx.configForms.get<Preferences>(NS)
   const inject = (): Settings => ({ hooks: { preferences } })

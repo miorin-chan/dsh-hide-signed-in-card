@@ -6,9 +6,11 @@ import { registerLauncher } from './launcher'
 import { LABELS, NS } from './labels'
 import { registerSettings } from './settings'
 
-export const inject = ['slots', 'locale', 'remote', 'remote:account', 'accountUi', 'configForms']
+export const inject = ['slots', 'locale', 'remote', 'remote:account', 'accountUi', 'configForms'] satisfies
+  (keyof Context | 'remote:account')[]
+export type PluginContext = Pick<Context, Extract<(typeof inject)[number], keyof Context> | 'effect' | 'on'>
 
-export function apply(ctx: Context): void {
+export function apply(ctx: PluginContext): void {
   const { UpdateButton, SidebarStyle } = desktopUpdate(ctx)
   ctx.effect(() => ctx.locale.register(NS, LABELS))
   const attach = registerLauncher(ctx)

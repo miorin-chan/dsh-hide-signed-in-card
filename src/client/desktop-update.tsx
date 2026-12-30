@@ -111,7 +111,7 @@ function Update({ source, t, rowTitle }: UpdateButtonProps & { source: UpdateSou
   )
 }
 
-export function desktopUpdate(ctx: Context) {
+export function desktopUpdate(ctx: Pick<Context, 'locale' | 'slots'>) {
   const t = ctx.locale.bind('settings')
   const subscribe = (listener: () => void) => ctx.slots.subscribe(SHELL, listener)
   const current = () => ctx.slots.entriesOfSlot(SHELL)[0]
