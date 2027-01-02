@@ -26,7 +26,7 @@
 
 ## 验证
 
-升级 DSH 后，运行 `npm test`、`npm run check` 和 `npm pack --dry-run --json`。
+升级 DSH 后，运行 `pnpm test`、`pnpm run check` 和 `pnpm pack --dry-run --json`。
 在独立详情和外观 Atlas 成员设置中按[验收标准](../DESIGN.md#成功标准)核对菜单、开关及停用恢复。
 特别检查窄屏、账号页切换、连接异常和桌面更新窗口。
 
